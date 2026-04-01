@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>God Father - Document Saver</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px; 
+            max-width: 800px; 
+            margin: auto; 
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+        
+        @keyframes borderGlow {
+            0% { border-color: #ffd700; box-shadow: 0 0 5px #ffd700; }
+            50% { border-color: #ff6b6b; box-shadow: 0 0 20px #ff6b6b; }
+            100% { border-color: #ffd700; box-shadow: 0 0 5px #ffd700; }
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -100% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .note { 
+            border: 1px solid #ccc; 
+            margin: 10px; 
+            padding: 10px; 
+            border-radius: 10px; 
+            background: white; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .deleted-note { background-color: #ffe0e0; }
+        
+        button { 
+            margin: 5px; 
+            padding: 8px 15px; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 5px; 
+            font-weight: bold; 
+            transition: 0.3s; 
+        }
+        
+        button:hover { transform: scale(1.02); filter: brightness(0.95); }
+        
+        textarea { 
+            width: 100%; 
+            height: 100px; 
+            margin: 10px 0; 
+            padding: 10px; 
+            border-radius: 10px; 
+            border: 1px solid #ccc; 
+            font-family: Arial;
+            resize: vertical;
+        }
+        
+        .creator-card {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0 30px 0;
+            background: linear-gradient(135deg, #2c3e50, #1a1a2e);
+            border-radius: 20px;
+            border: 2px solid #ffd700;
+            animation: borderGlow 2s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .creator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,215,0,0.2), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        .creator-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffd700, #ff6b6b, #ffd700);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 3s linear infinite;
+            display: inline-block;
+        }
+        
+        .creator-title {
+            font-size: 1rem;
+            color: #ffd700;
+            margin-top: 10px;
+            letter-spacing: 2px;
+        }
+        
+        .creator-message {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .crown {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+        
+        .login-container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            border: 1px solid rgba(255,215,0,0.3);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            background: rgba(255,255,255,0.95);
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        .login-container input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+        
+        .login-container button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .error { color: red; font-size: 14px; margin-top: 5px; }
+        .success { color: green; }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .backup-btn {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        .restore-btn {
+            background: linear-gradient(135deg, #ff9800, #fb8c00);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(255,215,0,0.5);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .app-header h1 {
+            background: linear-gradient(135deg, #ffd700, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.5rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .user-info span {
+            color: #ffd700;
+            font-weight: bold;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .reset-link {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .reset-link a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .reset-box {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        
+        .hidden { display: none; }
+        
+        .password-match {
+            font-size: 12px;
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+        
+        .match-success { color: green; }
+        .match-error { color: red; }
+        
+        hr { margin: 20px 0; }
+        
+        .confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .confirm-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 300px;
+        }
+        
+        .confirm-box button {
+            margin: 5px;
+            padding: 8px 20px;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .backup-info {
+            background: rgba(255,215,0,0.2);
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 12px;
+            color: #ffd700;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="login-container">
+        <div class="creator-card">
+            <span class="crown">👑</span>
+            <div class="creator-name">GOD FATHER</div>
+            <div class="creator-title">⚡ The Creator ⚡</div>
+            <div class="creator-message">
+                "App was created by <strong style="color:#ffd700;">God Father</strong>" 
+                <span class="god-icon">🙏</span>
+            </div>
+        </div>
+        
+        <div id="normalLogin">
+            <h3>🔑 Login</h3>
+            <input type="text" id="loginUsername" placeholder="Username">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="login()">🔓 Login</button>
+            <div class="reset-link">
+                <a onclick="showResetForm()">🔒 Forgot Password?</a>
+            </div>
+            <p id="loginError" class="error"></p>
+            
+            <hr>
+            
+            <h3>📝 Signup</h3>
+            <input type="text" id="signupUsername" placeholder="Username">
+            <input type="password" id="signupPassword" placeholder="Password" onkeyup="checkPasswordMatch()">
+            <input type="password" id="signupConfirmPassword" placeholder="Confirm Password" onkeyup="checkPasswordMatch()">
+            <div id="passwordMatchMsg" class="password-match"></div>
+            <input type="text" id="securityQuestion" placeholder="Security Question (e.g., Your pet's name?)">
+            <input type="text" id="securityAnswer" placeholder="Security Answer">
+            <button onclick="signup()">✨ Signup</button>
+            <p id="signupError" class="error"></p>
+            <p id="signupSuccess" class="success"></p>
+        </div>
+        
+        <div id="resetForm" class="reset-box hidden">
+            <h3>🔄 Reset Password</h3>
+            <input type="text" id="resetUsername" placeholder="Username" onkeyup="loadSecurityQuestion()">
+            <input type="text" id="resetQuestionDisplay" placeholder="Security Question" readonly style="background:#f0f0f0;">
+            <input type="text" id="resetAnswer" placeholder="Your Answer">
+            <input type="password" id="resetNewPassword" placeholder="New Password">
+            <input type="password" id="resetConfirmPassword" placeholder="Confirm New Password">
+            <button onclick="resetPassword()">Reset Password</button>
+            <button onclick="hideResetForm()" style="background: gray;">Cancel</button>
+            <p id="resetError" class="error"></p>
+            <p id="resetSuccess" class="success"></p>
+        </div>
+    </div>
+
+    <div id="appPage" style="display:none;">
+        <div class="app-header">
+            <h1>📁 God Father's Vault</h1>
+            <div class="user-info">
+                <span>👤 <span id="currentUser"></span></span>
+                <button class="logout-btn" onclick="confirmLogout()">🚪 Logout</button>
+            </div>
+        </div>
+        
+        <div class="creator-card" style="padding: 10px; margin: 10px 0 20px 0;">
+            <div class="creator-message" style="font-size: 0.8rem;">
+                📦 <strong>Backup System</strong> | Share data between phones 📦
+            </div>
+        </div>
+        
+        <!-- Backup & Restore Buttons -->
+        <div class="button-group">
+            <button class="backup-btn" onclick="exportBackup()">📤 Backup (Save Data)</button>
+            <button class="restore-btn" onclick="document.getElementById('restoreFile').click()">📥 Restore (Load Data)</button>
+            <input type="file" id="restoreFile" class="file-input" accept=".json" onchange="importBackup(this.files[0])">
+        </div>
+        
+        <div class="backup-info">
+            💡 How to use:<br>
+            1. Phone 1: Click "Backup" → Save file<br>
+            2. Phone 2: Click "Restore" → Select file<br>
+            3. All documents will appear!
+        </div>
+        
+        <h3>✍️ Write Document:</h3>
+        <textarea id="noteInput" placeholder="Type your document here..."></textarea>
+        <button onclick="saveNote()" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">💾 Save</button>
+        
+        <h3>📄 Active Documents:</h3>
+        <div id="notesList"></div>
+        
+        <h3>🗑️ Trash:</h3>
+        <div id="trashList"></div>
+    </div>
+
+    <script>
+        // All users data
+        let allUsers = {};
+        let currentUser = null;
+        let userData = {};
+        
+        // Load data from phone
+        function loadData() {
+            let savedUsers = localStorage.getItem('allUsers');
+            if(savedUsers) allUsers = JSON.parse(savedUsers);
+            
+            let savedUserData = localStorage.getItem('userData');
+            if(savedUserData) userData = JSON.parse(savedUserData);
+        }
+        
+        // Save data to phone
+        function saveAllData() {
+            localStorage.setItem('allUsers', JSON.stringify(allUsers));
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+        
+        // ========== BACKUP & RESTORE FUNCTIONS ==========
+        
+        // Export/Backup - Save all data to a file
+        function exportBackup() {
+            if(!currentUser) {
+                alert("Please login first!");
+                return;
+            }
+            
+            // Create backup data
+            const backupData = {
+                version: "1.0",
+                exportDate: new Date().toISOString(),
+                username: currentUser,
+                userData: userData,
+                allUsers: allUsers
+            };
+            
+            // Convert to JSON and download
+            const jsonStr = JSON.stringify(backupData, null, 2);
+            const blob = new Blob([jsonStr], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GodFather_Backup_${currentUser}_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            alert("✅ Backup created! File saved.\n\nShare this file to another phone and click Restore.");
+        }
+        
+        // Import/Restore - Load data from backup file
+        function importBackup(file) {
+            if(!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backupData = JSON.parse(e.target.result);
+                    
+                    // Validate backup file
+                    if(!backupData.userData || !backupData.allUsers) {
+                        alert("❌ Invalid backup file!");
+                        return;
+                    }
+                    
+                    // Show confirmation
+                    const confirmBox = confirm(
+                        `⚠️ Restore will replace ALL current data!\n\n` +
+                        `Backup from: ${backupData.exportDate || 'Unknown date'}\n` +
+                        `Username: ${backupData.username || 'Unknown'}\n\n` +
+                        `Documents: ${backupData.userData.activeNotes?.length || 0} active\n` +
+                        `Trash: ${backupData.userData.trashNotes?.length || 0} deleted\n\n` +
+                        `Are you sure?`
+                    );
+                    
+                    if(confirmBox) {
+                        // Restore data
+                        userData = backupData.userData;
+                        allUsers = backupData.allUsers;
+                        currentUser = backupData.username;
+                        
+                        // Save to phone
+                        saveAllData();
+                        localStorage.setItem('autoLoginUser', currentUser);
+                        
+                        // Reload app
+                        document.getElementById('loginPage').style.display = 'none';
+                        document.getElementById('appPage').style.display = 'block';
+                        document.getElementById('currentUser').innerText = currentUser;
+                        showAllNotes();
+                        
+                        alert("✅ Restore successful!\n\nAll your documents are back!");
+                    }
+                    
+                } catch(err) {
+                    alert("❌ Invalid backup file! Make sure you selected the correct file.");
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+            
+            // Clear file input
+            document.getElementById('restoreFile').value = '';
+        }
+        
+        // ========== AUTHENTICATION FUNCTIONS ==========
+        
+        function checkPasswordMatch() {
+            let pwd = document.getElementById('signupPassword').value;
+            let confirm = document.getElementById('signupConfirmPassword').value;
+            let msg = document.getElementById('passwordMatchMsg');
+            if(pwd === confirm && pwd !== "") {
+                msg.innerHTML = "✅ Passwords match!";
+                msg.className = "password-match match-success";
+            } else if(pwd !== confirm && confirm !== "") {
+                msg.innerHTML = "❌ Passwords do not match!";
+                msg.className = "password-match match-error";
+            } else {
+                msg.innerHTML = "";
+            }
+        }
+        
+        function loadSecurityQuestion() {
+            let username = document.getElementById('resetUsername').value.trim();
+            if(username && allUsers[username]) {
+                document.getElementById('resetQuestionDisplay').value = allUsers[username].securityQuestion;
+            } else {
+                document.getElementById('resetQuestionDisplay').value = '';
+            }
+        }
+        
+        function showResetForm() {
+            document.getElementById('normalLogin').style.display = 'none';
+            document.getElementById('resetForm').classList.remove('hidden');
+        }
+        
+        function hideResetForm() {
+            document.getElementById('normalLogin').style.display = 'block';
+            document.getElementById('resetForm').classList.add('hidden');
+        }
+        
+        function resetPassword() {
+            let username = document.getElementById('resetUsername').value.trim();
+            let answer = document.getElementById('resetAnswer').value.trim();
+            let newPassword = document.getElementById('resetNewPassword').value;
+            let confirm = document.getElementById('resetConfirmPassword').value;
+            
+            document.getElementById('resetError').innerText = '';
+            
+            if(!username || !answer || !newPassword || !confirm) {
+                document.getElementById('resetError').innerText = '❌ All fields required!';
+                return;
+            }
+            if(!allUsers[username]) {
+                document.getElementById('resetError').innerText = '❌ Username not found!';
+                return;
+            }
+            if(allUsers[username].securityAnswer?.toLowerCase() !== answer.toLowerCase()) {
+                document.getElementById('resetError').innerText = '❌ Wrong answer!';
+                return;
+            }
+            if(newPassword !== confirm) {
+                document.getElementById('resetError').innerText = '❌ Passwords do not match!';
+                return;
+            }
+            if(newPassword.length < 3) {
+                document.getElementById('resetError').innerText = '❌ Password min 3 characters!';
+                return;
+            }
+            
+            allUsers[username].password = newPassword;
+            saveAllData();
+            document.getElementById('resetSuccess').innerText = '✅ Password reset! Now login.';
+            setTimeout(() => hideResetForm(), 2000);
+        }
+        
+        function signup() {
+            let username = document.getElementById('signupUsername').value.trim();
+            let password = document.getElementById('signupPassword').value;
+            let confirm = document.getElementById('signupConfirmPassword').value;
+            let secQ = document.getElementById('securityQuestion').value.trim();
+            let secA = document.getElementById('securityAnswer').value.trim();
+            
+            document.getElementById('signupError').innerText = '';
+            
+            if(!username || !password || !confirm || !secQ || !secA) {
+                document.getElementById('signupError').innerText = '❌ All fields required!';
+                return;
+            }
+            if(password !== confirm) {
+                document.getElementById('signupError').innerText = '❌ Passwords do not match!';
+                return;
+            }
+            if(password.length < 3) {
+                document.getElementById('signupError').innerText = '❌ Password min 3 characters!';
+                return;
+            }
+            if(allUsers[username]) {
+                document.getElementById('signupError').innerText = '❌ Username exists!';
+                return;
+            }
+            
+            allUsers[username] = {
+                password: password,
+                securityQuestion: secQ,
+                securityAnswer: secA.toLowerCase()
+            };
+            
+            if(!userData[username]) {
+                userData[username] = { activeNotes: [], trashNotes: [] };
+            }
+            
+            saveAllData();
+            document.getElementById('signupSuccess').innerText = '✅ Account created! Now login.';
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupPassword').value = '';
+            document.getElementById('signupConfirmPassword').value = '';
+            document.getElementById('securityQuestion').value = '';
+            document.getElementById('securityAnswer').value = '';
+        }
+        
+        function login() {
+            let username = document.getElementById('loginUsername').value.trim();
+            let password = document.getElementById('loginPassword').value;
+            document.getElementById('loginError').innerText = '';
+            
+            if(!allUsers[username]) {
+                document.getElementById('loginError').innerText = '❌ User not found! Signup first.';
+                return;
+            }
+            if(allUsers[username].password !== password) {
+                document.getElementById('loginError').innerText = '❌ Wrong password!';
+                return;
+            }
+            
+            currentUser = username;
+            if(!userData[currentUser]) {
+                userData[currentUser] = { activeNotes: [], trashNotes: [] };
+                saveAllData();
+            }
+            
+            localStorage.setItem('autoLoginUser', currentUser);
+            
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'block';
+            document.getElementById('currentUser').innerText = currentUser;
+            showAllNotes();
+        }
+        
+        function confirmLogout() {
+            let overlay = document.createElement('div');
+            overlay.className = 'confirm-overlay';
+            overlay.innerHTML = `
+                <div class="confirm-box">
+                    <p>🚪 Logout?</p>
+                    <button onclick="this.closest('.confirm-overlay').remove(); performLogout()" style="background:#ff6b6b; color:white;">Yes</button>
+                    <button onclick="this.closest('.confirm-overlay').remove()" style="background:gray;">Cancel</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+        }
+        
+        function performLogout() {
+            localStorage.removeItem('autoLoginUser');
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('appPage').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+        
+        function saveNote() {
+            if(!currentUser) return;
+            let text = document.getElementById('noteInput').value;
+            if(text === "") {
+                alert("Please write something!");
+                return;
+            }
+            userData[currentUser].activeNotes.push({ id: Date.now(), content: text });
+            document.getElementById('noteInput').value = "";
+            saveAllData();
+            showAllNotes();
+        }
+        
+        function softDelete(id) {
+            if(!currentUser) return;
+            let noteToDelete = userData[currentUser].activeNotes.find(n => n.id === id);
+            if(noteToDelete) {
+                userData[currentUser].trashNotes.push(noteToDelete);
+                userData[currentUser].activeNotes = userData[currentUser].activeNotes.filter(n => n.id !== id);
+            }
+            saveAllData();
+            showAllNotes();
+        }
+        
+        function restoreNote(id) {
+            if(!currentUser) return;
+            let noteToRestore = userData[currentUser].trashNotes.find(n => n.id === id);
+            if(noteToRestore) {
+                userData[currentUser].activeNotes.push(noteToRestore);
+                userData[currentUser].trashNotes = userData[currentUser].trashNotes.filter(n => n.id !== id);
+            }
+            saveAllData();
+            showAllNotes();
+        }
+        
+        function permanentDelete(id) {
+            if(!currentUser) return;
+            userData[currentUser].trashNotes = userData[currentUser].trashNotes.filter(n => n.id !== id);
+            saveAllData();
+            showAllNotes();
+        }
+        
+        function showAllNotes() {
+            if(!currentUser) return;
+            let active = userData[currentUser].activeNotes || [];
+            let trash = userData[currentUser].trashNotes || [];
+            
+            let activeHtml = "";
+            if(active.length === 0) {
+                activeHtml = "<p>📭 No documents yet.</p>";
+            } else {
+                active.forEach(note => {
+                    activeHtml += `<div class="note"><strong>📄 Document:</strong> ${note.content}<br><button onclick="softDelete(${note.id})" style="background:#ff4444; color:white;">🗑️ Delete</button></div>`;
+                });
+            }
+            document.getElementById('notesList').innerHTML = activeHtml;
+            
+            let trashHtml = "";
+            if(trash.length === 0) {
+                trashHtml = "<p>🗑️ Trash empty</p>";
+            } else {
+                trash.forEach(note => {
+                    trashHtml += `<div class="note deleted-note"><strong>🗑️ Deleted:</strong> ${note.content}<br><button onclick="restoreNote(${note.id})" style="background:green; color:white;">↩️ Restore</button><button onclick="permanentDelete(${note.id})" style="background:black; color:white;">❌ Delete Forever</button></div>`;
+                });
+            }
+            document.getElementById('trashList').innerHTML = trashHtml;
+        }
+        
+        function checkAutoLogin() {
+            let savedUser = localStorage.getItem('autoLoginUser');
+            if(savedUser && allUsers[savedUser]) {
+                currentUser = savedUser;
+                if(!userData[currentUser]) {
+                    userData[currentUser] = { activeNotes: [], trashNotes: [] };
+                    saveAllData();
+                }
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('appPage').style.display = 'block';
+                document.getElementById('currentUser').innerText = currentUser;
+                showAllNotes();
+                return true;
+            }
+            return false;
+        }
+        
+        function init() {
+            loadData();
+            let autoLogged = checkAutoLogin();
+            if(!autoLogged) {
+                document.getElementById('loginPage').style.display = 'block';
+                document.getElementById('appPage').style.display = 'none';
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
